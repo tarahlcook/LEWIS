@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8502 E Lewis Ave, Scottsdale AZ 85257 — 3D Model</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1A1714;--cream:#F6F1E7;--gold:#B08D45;--deepgold:#8A6D2F;--paper:#FBF8F1}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#DDD6C7;
+    font-family:'Jost',system-ui,sans-serif;font-weight:300;color:var(--ink)}
+  #stage{position:absolute;inset:0}
+  canvas{display:block}
+
+  /* ---- panels ---- */
+  .panel{position:absolute;background:rgba(251,248,241,.94);border:1px solid rgba(26,23,20,.22);
+    backdrop-filter:blur(6px);z-index:10}
+  #hud{top:16px;left:16px;padding:16px 18px;max-width:280px}
+  #hud h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:22px;margin:0 0 2px;line-height:1.1}
+  #hud .sub{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--deepgold);margin:0 0 14px}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  button{font-family:'Jost',sans-serif;font-weight:400;font-size:11.5px;letter-spacing:.04em;
+    padding:7px 11px;border:1px solid rgba(26,23,20,.28);background:transparent;color:var(--ink);
+    cursor:pointer;transition:all .15s;border-radius:0}
+  button:hover{background:rgba(176,141,69,.18)}
+  button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--deepgold);margin:12px 0 5px}
+  .lbl:first-of-type{margin-top:0}
+
+  #stats{position:absolute;bottom:16px;left:16px;padding:12px 16px;
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;line-height:1.8;
+    color:var(--deepgold);z-index:10}
+  #stats b{color:var(--ink);font-weight:500}
+
+  #info{top:16px;right:16px;padding:16px 18px;width:230px;display:none}
+  #info h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:19px;margin:0 0 3px}
+  #info .d{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--deepgold);
+    letter-spacing:.06em;margin:0 0 10px}
+  #info p{font-size:12.5px;line-height:1.55;margin:0;color:rgba(26,23,20,.8)}
+  #info .close{position:absolute;top:10px;right:12px;font-size:16px;cursor:pointer;
+    color:var(--deepgold);line-height:1;border:0;padding:2px 5px;background:none}
+
+  #hint{position:absolute;bottom:16px;right:16px;padding:10px 14px;
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--deepgold);z-index:10}
+
+  /* ---- floating room tags ---- */
+  #tags{position:absolute;inset:0;pointer-events:none;z-index:5}
+  .tag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:#2C2621;text-shadow:0 0 6px rgba(251,248,241,.95),
+    0 0 12px rgba(251,248,241,.9);pointer-events:none}
+  .tag b{display:block;font-weight:500;font-size:10.5px;letter-spacing:.12em}
+  .tag i{display:block;font-style:normal;font-size:8.5px;color:#6E5A2E;letter-spacing:.06em}
+
+  @media (max-width:720px){
+    #hud{max-width:none;left:8px;right:8px;top:8px;padding:12px 14px}
+    #info{right:8px;left:8px;width:auto;top:auto;bottom:64px}
+    #stats{font-size:9px;padding:9px 12px;bottom:8px;left:8px}
+    #hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="tags"></div>
+
+<div class="panel" id="hud">
+  <h1>8502 E Lewis Ave</h1>
+  <p class="sub">Scottsdale, AZ 85257 · The Collective Agency</p>
+  <p class="sub" style="margin-top:-10px">Collab: Villa Casa + Valentes</p>
+
+  <div class="lbl">Phase</div>
+  <div class="row">
+    <button id="bP1" class="on">Phase 1 — 1,497 sf</button>
+    <button id="bP2">Phase 2 — 1,607 sf</button>
+  </div>
+
+  <div class="lbl">Display</div>
+  <div class="row">
+    <button id="bRoof">Roof</button>
+    <button id="bFurn" class="on">Furniture</button>
+    <button id="bTags" class="on">Labels</button>
+    <button id="bNew" class="on">Highlight new</button>
+  </div>
+
+  <div class="lbl">View</div>
+  <div class="row">
+    <button id="bTop">Plan</button>
+    <button id="bFront">Front</button>
+    <button id="bRear">Rear</button>
+    <button id="bIso">Iso</button>
+  </div>
+</div>
+
+<div class="panel" id="info">
+  <button class="close" id="infoClose" aria-label="Close">×</button>
+  <h2 id="iName"></h2>
+  <p class="d" id="iDim"></p>
+  <p id="iNote"></p>
+</div>
+
+<div class="panel" id="stats">
+  <div>Conditioned <b id="sSf">1,497 sf</b></div>
+  <div>Config <b id="sCfg">4 bd / 3 ba</b></div>
+  <div>Addition <b>26'-6" × 12'-6"</b></div>
+  <div>Patio <b>26'-6" × 8'-0"</b></div>
+</div>
+
+<div class="panel" id="hint">Drag rotate · Wheel zoom · Right-drag pan · Click a room</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   COORDINATES
+   Plan coords in feet: x east(+), y north(+).
+   Three.js: X = x, Z = -y, Y = height.
+   ============================================================ */
+const WH = 8;          // wall height
+const T_EXT = 0.5;     // exterior wall thickness
+const T_INT = 0.375;   // interior partition
+
+const stage = document.getElementById('stage');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xDDD6C7);
+scene.fog = new THREE.Fog(0xDDD6C7, 90, 210);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 600);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+/* ---------- lighting ---------- */
+scene.add(new THREE.HemisphereLight(0xFFF6E4, 0x9C8F78, 0.85));
+const sun = new THREE.DirectionalLight(0xFFF2DA, 0.95);
+sun.position.set(38, 52, 30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sc = sun.shadow.camera;
+sc.left = -60; sc.right = 60; sc.top = 60; sc.bottom = -60; sc.near = 1; sc.far = 180;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xCFE0F0, 0.28);
+fill.position.set(-30, 24, -34);
+scene.add(fill);
+
+/* ---------- materials ---------- */
+const M = {
+  extExist : new THREE.MeshLambertMaterial({color:0xC9BFA8}),
+  extNew   : new THREE.MeshLambertMaterial({color:0xD7C48F}),
+  intExist : new THREE.MeshLambertMaterial({color:0xE8E2D4}),
+  intNew   : new THREE.MeshLambertMaterial({color:0xE4D5AE}),
+  floorEx  : new THREE.MeshLambertMaterial({color:0xBFAE93}),
+  floorNew : new THREE.MeshLambertMaterial({color:0xC8AE79}),
+  floorUn  : new THREE.MeshLambertMaterial({color:0x9A9184}),
+  roof     : new THREE.MeshLambertMaterial({color:0x8C7A5E, side:THREE.DoubleSide}),
+  glass    : new THREE.MeshLambertMaterial({color:0x7FA8B8, transparent:true, opacity:0.42}),
+  door     : new THREE.MeshLambertMaterial({color:0x7A5A34}),
+  beam     : new THREE.MeshLambertMaterial({color:0x6E5A38}),
+  cab      : new THREE.MeshLambertMaterial({color:0x3E3A34}),
+  stone    : new THREE.MeshLambertMaterial({color:0xEDE8DC}),
+  soft     : new THREE.MeshLambertMaterial({color:0xB4A48C}),
+  fix      : new THREE.MeshLambertMaterial({color:0xF2F0EA}),
+  car      : new THREE.MeshLambertMaterial({color:0x54606B}),
+  ground   : new THREE.MeshLambertMaterial({color:0xCEC3AB})
+};
+
+/* ---------- groups ---------- */
+const gShell = new THREE.Group();   // walls, floors — phase 1
+const gP2    = new THREE.Group();   // phase 2 only
+const gRoof  = new THREE.Group();
+const gFurn  = new THREE.Group();
+const gGlass = new THREE.Group();
+scene.add(gShell, gP2, gRoof, gFurn, gGlass);
+gRoof.visible = false;
+gP2.visible = false;
+
+/* ---------- ground ---------- */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), M.ground);
+ground.rotation.x = -Math.PI/2;
+ground.position.set(11, -0.06, -18);
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ============================================================
+   BUILDERS
+   ============================================================ */
+function box(w,h,d,mat,cast,recv){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.castShadow = cast !== false; m.receiveShadow = recv !== false;
+  return m;
+}
+
+// wall from (x1,y1) to (x2,y2) with openings [{s,w,sill,head,type}]
+function wall(g, x1,y1,x2,y2, opt){
+  opt = opt || {};
+  const t = opt.t || T_EXT, h = opt.h || WH;
+  const mat = opt.mat || M.extExist;
+  const dx = x2-x1, dy = y2-y1;
+  const L = Math.hypot(dx,dy);
+  const ang = Math.atan2(dy,dx);
+  const ux = dx/L, uy = dy/L;
+
+  const ops = (opt.openings || []).slice().sort((a,b)=>a.s-b.s);
+
+  function seg(a,b,h0,h1){
+    const len = b-a, ht = h1-h0;
+    if (len <= 0.01 || ht <= 0.01) return;
+    const m = box(len, ht, t, mat);
+    const cx = x1 + ux*(a+len/2);
+    const cz = -(y1 + uy*(a+len/2));
+    m.position.set(cx, h0+ht/2, cz);
+    m.rotation.y = ang;
+    g.add(m);
+  }
+
+  let cur = 0;
+  ops.forEach(o=>{
+    seg(cur, o.s, 0, h);
+    if (o.sill > 0.01) seg(o.s, o.s+o.w, 0, o.sill);
+    if (o.head < h-0.01) seg(o.s, o.s+o.w, o.head, h);
+    // glazing / door leaf
+    const gm = box(o.w-0.15, (o.head-o.sill)-0.1, 0.09,
+                   o.type==='door' ? M.door : M.glass, false, false);
+    gm.position.set(x1 + ux*(o.s+o.w/2), (o.sill+o.head)/2, -(y1 + uy*(o.s+o.w/2)));
+    gm.rotation.y = ang;
+    gGlass.add(gm);
+    cur = o.s + o.w;
+  });
+  seg(cur, L, 0, h);
+}
+
+// floor plate; also registers a clickable room
+const rooms = [];
+function slab(g, x1,y1,x2,y2, mat, info){
+  const w = Math.abs(x2-x1), d = Math.abs(y2-y1);
+  const m = box(w, 0.12, d, mat, false, true);
+  m.position.set((x1+x2)/2, -0.06, -(y1+y2)/2);
+  g.add(m);
+  if (info){ m.userData = info; m.userData.cx = (x1+x2)/2; m.userData.cy = (y1+y2)/2; rooms.push(m); }
+  return m;
+}
+
+// hip roof over a rectangle
+function hip(g, x1,y1,x2,y2, base, rise, over){
+  over = over || 1.2;
+  const ax = Math.min(x1,x2)-over, bx = Math.max(x1,x2)+over;
+  const ay = Math.min(y1,y2)-over, by = Math.max(y1,y2)+over;
+  const w = bx-ax, d = by-ay;
+  const inset = Math.min(w,d)/2;
+  let r1, r2;
+  if (w >= d){ r1 = [ax+inset, base+rise, -(ay+d/2)]; r2 = [bx-inset, base+rise, -(ay+d/2)]; }
+  else       { r1 = [ax+w/2, base+rise, -(ay+inset)]; r2 = [ax+w/2, base+rise, -(by-inset)]; }
+  const c = [[ax,base,-ay],[bx,base,-ay],[bx,base,-by],[ax,base,-by]];
+  const v = [];
+  function tri(a,b,cc){ v.push(a[0],a[1],a[2], b[0],b[1],b[2], cc[0],cc[1],cc[2]); }
+  tri(c[0],c[1],r2); tri(c[0],r2,r1);          // south slope
+  tri(c[1],c[2],r2);                            // east hip
+  tri(c[2],c[3],r1); tri(c[2],r1,r2);           // north slope
+  tri(c[3],c[0],r1);                            // west hip
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(v,3));
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, M.roof);
+  m.castShadow = true;
+  g.add(m);
+}
+
+// flat / shed roof slab
+function shed(g, x1,y1,x2,y2, base, over){
+  over = over===undefined ? 1.0 : over;
+  const w = Math.abs(x2-x1)+over*2, d = Math.abs(y2-y1)+over*2;
+  const m = box(w, 0.45, d, M.roof);
+  m.position.set((x1+x2)/2, base, -(y1+y2)/2);
+  g.add(m);
+}
+
+function post(g,x,y,h){
+  const m = box(0.5,h,0.5,M.extExist);
+  m.position.set(x,h/2,-y);
+  g.add(m);
+}
+
+function furn(x1,y1,x2,y2,h,mat,base){
+  const m = box(Math.abs(x2-x1), h, Math.abs(y2-y1), mat);
+  m.position.set((x1+x2)/2, (base||0)+h/2, -(y1+y2)/2);
+  gFurn.add(m);
+  return m;
+}
+
+/* ============================================================
+   FLOOR PLATES
+   ============================================================ */
+slab(gShell, 0,0, 17.5,15.5, M.floorEx, {n:'Living / Entry', d:"17'-6\" × 12'-0\" (L) · 256 sf",
+  t:"You enter on the long axis. Bedroom hall to the right, kitchen straight ahead, great room beyond the beam."});
+slab(gShell, 0,15.5, 15.5,30, M.floorEx, {n:'Kitchen', d:"15'-6\" × 14'-6\" · 225 sf",
+  t:"Perimeter run on the solid west wall — 14'-6\" uninterrupted. 3'-6\" aisle, 3'-0\" island, 7'-0\" clear path east."});
+slab(gShell, 17.5,0, 25.25,12, M.floorEx, {n:'Bedroom 3', d:"7'-0\" × 12'-0\" · 84 sf",
+  t:"Exactly the R304.2 minimum width. Must finish at 7'-0\" clear, not stud-to-stud."});
+slab(gShell, 25.25,0, 33,12, M.floorEx, {n:'Bedroom 4', d:"7'-0\" × 12'-0\" · 84 sf",
+  t:"36\" pocket door to Bedroom 3 makes the pair read as flex space — office plus gym, or kids' room plus playroom."});
+slab(gShell, 13,12, 33,15.5, M.floorEx, {n:'Hall', d:"3'-6\" × 20'-0\" · 70 sf", t:"Serves Beds 3 and 4, the hall bath, and Bedroom 2."});
+slab(gShell, 15.5,15.5, 20.5,21.5, M.floorEx, {n:'Hall Bath', d:"5'-0\" × 6'-0\" · 30 sf",
+  t:"36\" corner shower, 24\" vanity, WC. At the practical floor — and it serves three bedrooms."});
+slab(gShell, 15.5,21.5, 20.5,28.5, M.floorEx, {n:'Bath 2 — ensuite', d:"5'-0\" × 7'-0\" · 35 sf",
+  t:"The textbook tub bathroom. A 60\" tub lands exactly across the 5'-0\" width. Only room in the house that can hold one."});
+slab(gShell, 15.5,28.5, 20.5,30, M.floorEx, {n:'Linen', d:"5'-0\" × 1'-6\" · 8 sf", t:"Opens into Bath 2 — reinforces the suite read."});
+slab(gShell, 20.5,15.5, 33,30, M.floorEx, {n:'Bedroom 2 — second suite', d:"12'-6\" × 14'-6\" · 169 sf net",
+  t:"Private bath and genuine separation from the other bedrooms. Casement W5 at the rear — egress rated, replacing the existing unit. Sits east of the covered patio."});
+slab(gShell, 2,30, 15.5,42.5, M.floorNew, {n:'Dining / Great Room', d:"13'-6\" × 12'-6\" · 169 sf",
+  t:"Opens to the kitchen across a 13'-6\" flush-framed beam. Combined open zone is 394 sf — 28% of the house."});
+slab(gShell, -11,33.5, 2,42.5, M.floorNew, {n:'Primary Bedroom', d:"13'-0\" × 9'-0\" + alcove · 145 sf",
+  t:"13'-0\" x 9'-0\" main plus an 8'-0\" x 3'-6\" alcove over the primary bath. Entered from the suite hall, not the great room. Slider to the covered patio."});
+slab(gShell, -11,30, -3,33.5, M.floorNew, null);
+slab(gShell, -3,30, 2,33.5, M.floorNew, {n:'Suite Hall', d:"5'-0\" × 3'-6\" · 18 sf",
+  t:"Door from the great room lands in new framing. That is the whole point — the existing brick west wall is never cut."});
+slab(gShell, -11,24, -3,30, M.floorNew, {n:'Primary Bath', d:"8'-0\" × 6'-0\" · 48 sf",
+  t:"Converted from the existing storage room. Entered from the primary bedroom; opens south into the walk-in closet."});
+slab(gShell, -11,18, -3,24, M.floorNew, {n:'Primary Walk-In Closet', d:"8'-0\" × 6'-0\" · 48 sf",
+  t:"Gained by pushing the mudroom wall south to the next carport post. Door from the bath, and a second door straight into the laundry."});
+slab(gShell, -11,14, -5,18, M.floorNew, {n:'Laundry', d:"6'-0\" × 4'-0\" · 24 sf",
+  t:"Small by design — stacked washer/dryer only. Opens to the closet on one side and the mudroom on the other."});
+slab(gShell, -5,14, 0,18, M.floorNew, {n:'Mudroom', d:"5'-0\" × 4'-0\" · 20 sf",
+  t:"Drop zone off the carport door. Pass-through to the passage and the suite."});
+slab(gShell, -3,18, 0,30, M.floorNew, {n:'Passage', d:"3'-0\" × 12'-0\" · 36 sf",
+  t:"Exactly the R311.6 hallway minimum width. Field-measure before framing."});
+slab(gShell, 0,-6, 33,0, M.floorUn, {n:'Covered Entry Porch', d:"33'-0\" × 6'-0\" · 198 sf", t:"Existing. New 8'-0\" entry gable centred on the door."});
+
+const carSlab = slab(gShell, -11,4, 0,14, M.floorUn, {n:'Carport', d:"11'-0\" × 10'-0\" · 110 sf",
+  t:"Now only 10'-0\" deep — no longer functional covered parking. Phase 2 adds a full 11'-0\" × 20'-0\" carport to the west."});
+const p2Slab = slab(gP2, -11,4, 0,14, M.floorNew, {n:'Bedroom 5', d:"11'-0\" × 10'-0\" · 110 sf",
+  t:"Phase 2. Needs an egress window and a closet or it is not a bedroom for appraisal. Entered through the mudroom — run a partition so it passes beside the laundry, not through it."});
+
+/* ============================================================
+   WALLS
+   ============================================================ */
+const EX = {mat:M.extExist}, NW = {mat:M.extNew};
+const IX = {t:T_INT, mat:M.intExist}, IN = {t:T_INT, mat:M.intNew};
+
+// ---- existing house envelope
+wall(gShell, 0,0, 33,0, {mat:M.extExist, openings:[
+  {s:3.5,  w:8, sill:1.33, head:7},          // W1 living
+  {s:13.5, w:3.5, sill:0,  head:7, type:'door'}, // D1 entry
+  {s:19.875, w:3, sill:1.33, head:7},        // W2 Bed 3
+  {s:27.625, w:3, sill:1.33, head:7}         // W3 Bed 4
+]});
+wall(gShell, 33,0, 33,30, EX);
+wall(gShell, 0,0, 0,30, EX);                      // west — SOLID, kitchen run
+wall(gShell, 0,30, 2,30, EX);                     // structural corner
+wall(gShell, 15.5,30, 33,30, {mat:M.extExist, openings:[
+  {s:9.75, w:3, sill:2.5, head:7}                 // W5 Bed 2 rear casement
+]});
+
+// ---- addition envelope
+wall(gShell, -11,30, -11,42.5, {mat:M.extNew, openings:[
+  {s:6, w:4, sill:1.33, head:7}                   // W6 primary west
+]});
+wall(gShell, -11,42.5, 15.5,42.5, {mat:M.extNew, openings:[
+  {s:4.5, w:6, sill:0, head:6.67, type:'door'},   // W7 primary slider
+  {s:16,  w:6, sill:0, head:6.67, type:'door'}    // W4 dining slider
+]});
+wall(gShell, 15.5,30, 15.5,42.5, NW);
+
+// ---- storage block / passage
+wall(gShell, -11,14, -11,30, {mat:M.extNew, openings:[
+  {s:12, w:2, sill:4, head:6.5}                   // W8 primary bath, obscure
+]});
+wall(gShell, -11,24, -3,24, {t:T_INT, mat:M.intNew, openings:[{s:3,w:2.5,sill:0,head:6.67,type:'door'}]});
+wall(gShell, -11,18, -3,18, {t:T_INT, mat:M.intNew, openings:[{s:1,w:2.5,sill:0,head:6.67,type:'door'}]});
+wall(gShell, -5,14, -5,18, {t:T_INT, mat:M.intNew, openings:[{s:1,w:2.5,sill:0,head:6.67,type:'door'}]});
+wall(gShell, -3,18, -3,30, IN);                   // passage west
+wall(gShell, -11,30, -3,30, {t:T_INT, mat:M.intNew, openings:[
+  {s:2, w:2.5, sill:0, head:6.67, type:'door'}    // D8 primary bath
+]});
+
+// ---- mudroom
+wall(gShell, -11,14, 0,14, {mat:M.extNew, openings:[
+  {s:7, w:3, sill:0, head:6.67, type:'door'}      // D3 carport -> mudroom
+]});
+
+// ---- carport (phase 1 west wall) / phase 2 envelope
+const cpWall = new THREE.Group(); gShell.add(cpWall);
+wall(cpWall, -11,4, -11,14, EX);
+wall(gP2, -11,4, 0,4, {mat:M.extNew, openings:[
+  {s:4, w:3.5, sill:1.33, head:7}                 // W10 Bed 5 egress
+]});
+
+// ---- interior partitions
+wall(gShell, 17.5,0, 17.5,12, IX);
+wall(gShell, 17.5,12, 33,12, {t:T_INT, mat:M.intExist, openings:[
+  {s:2,   w:2.5, sill:0, head:6.67, type:'door'}, // D13 Bed 3
+  {s:9.5, w:2.5, sill:0, head:6.67, type:'door'}  // D14 Bed 4
+]});
+wall(gShell, 25.25,0, 25.25,12, {t:T_INT, mat:M.intNew, openings:[
+  {s:4, w:3, sill:0, head:6.67, type:'door'}      // D15 pocket between
+]});
+wall(gShell, 13,15.5, 33,15.5, {t:T_INT, mat:M.intExist, openings:[
+  {s:3.5, w:2.5, sill:0, head:6.67, type:'door'}, // D9 hall bath
+  {s:10,  w:2.5, sill:0, head:6.67, type:'door'}  // D10 Bed 2
+]});
+wall(gShell, 15.5,15.5, 15.5,30, IX);
+wall(gShell, 20.5,15.5, 20.5,30, {t:T_INT, mat:M.intExist, openings:[
+  {s:8.5, w:2.5, sill:0, head:6.67, type:'door'}  // D11 Bath 2 from Bed 2
+]});
+wall(gShell, 15.5,21.5, 20.5,21.5, IX);
+wall(gShell, 15.5,28.5, 20.5,28.5, {t:T_INT, mat:M.intExist, openings:[
+  {s:1, w:3, sill:0, head:6.67, type:'door'}      // D12 linen
+]});
+wall(gShell, -3,30, -3,33.5, IN);
+wall(gShell, 2,30, 2,42.5, {t:T_INT, mat:M.intNew, openings:[
+  {s:0.4, w:2.7, sill:0, head:6.67, type:'door'}  // D6 great room -> suite hall
+]});
+wall(gShell, -3,33.5, 2,33.5, {t:T_INT, mat:M.intNew, openings:[
+  {s:1.17, w:3, sill:0, head:6.67, type:'door'}   // D7 suite hall -> primary
+]});
+
+// ---- covered patio (Phase 1)
+slab(gShell, -11,42.5, 15.5,50.5, M.floorUn, {n:'Covered Patio', d:"26'-6\" x 8'-0\" · 212 sf",
+  t:"Roof ties into the addition fascia at a continuous line. Five 6x6 posts at 6'-6\" max. The two matching 6'-0\" sliders open onto it — dining and primary. Bedroom 2 is east of the patio and keeps a window."});
+[-10.6,-4,2.5,9,15.1].forEach(x=>post(gShell,x,50.1,WH+0.6));
+
+// ---- Phase 2 carport, west of the existing
+slab(gP2, -22,4, -11,24, M.floorUn, {n:'Carport — Phase 2', d:"11'-0\" x 20'-0\" · 220 sf",
+  t:"Replaces the covered parking lost when the existing carport becomes Bedroom 5. Matches the original footprint. Side setback is the controlling constraint — verify R1-7 before committing."});
+[-21.5,-21.5,-11.5,-11.5].forEach((x,i)=>post(gP2,x,[6,22,6,22][i],WH+0.1));
+
+// ---- the beam
+const beam = box(13.5, 1.0, 0.6, M.beam);
+beam.position.set(8.75, 7.5, -30);
+gShell.add(beam);
+
+/* ============================================================
+   ROOF
+   ============================================================ */
+hip(gRoof, 0,0, 33,30, WH, 3.4, 1.3);
+shed(gRoof, -11,30, 15.5,42.5, WH+0.6, 1.1);
+shed(gRoof, -11,14, 0,30, WH+0.3, 0.8);
+shed(gRoof, -11,4, 0,14, WH+0.1, 0.8);
+shed(gRoof, 0,-6, 33,0, WH+0.9, 0.5);
+shed(gRoof, -11,42.5, 15.5,50.5, WH+0.45, 0.8);
+shed(gRoof, -22,4, -11,24, WH+0.1, 0.8);
+// entry gable
+(function(){
+  const v=[], a=[11.25,WH+0.9,4.0], b=[19.25,WH+0.9,4.0],
+        c=[11.25,WH+0.9,-9.0], d=[19.25,WH+0.9,-9.0],
+        p=[15.25,WH+5.1,-9.0], q=[15.25,WH+5.1,4.0];
+  function tri(A,B,C){ v.push(A[0],A[1],A[2],B[0],B[1],B[2],C[0],C[1],C[2]); }
+  tri(a,b,q); tri(c,p,d); tri(a,q,p); tri(a,p,c); tri(b,d,p); tri(b,p,q);
+  const g2 = new THREE.BufferGeometry();
+  g2.setAttribute('position', new THREE.Float32BufferAttribute(v,3));
+  g2.computeVertexNormals();
+  const m = new THREE.Mesh(g2, M.roof); m.castShadow = true; gRoof.add(m);
+})();
+
+// porch + carport posts
+[2,10,18,26,32].forEach(x=>post(gShell,x,-5.5,WH+0.9));
+[6,12].forEach(y=>post(gShell,-10.5,y,WH+0.1));
+post(gShell,-0.5,5,WH+0.1);
+
+/* ============================================================
+   FURNITURE
+   ============================================================ */
+// primary
+furn(-7.7,35.5, -1.3,42.0, 2.1, M.soft);            // bed
+furn(-1.0,41.0, 0.5,42.2, 2.0, M.cab);              // nightstand
+// primary bath
+furn(-10.5,24.2, -5.5,26.0, 2.8, M.cab);            // vanity
+furn(-6.2,26.5, -3.2,29.8, 0.4, M.stone);           // shower pan
+// mudroom
+furn(-10.8,14.4, -8.1,16.6, 5.6, M.fix);
+furn(-10.7,18.3, -9.3,23.7, 6.4, M.cab);
+furn(-4.4,18.3, -3.3,23.7, 6.4, M.cab);            // stacked W/D
+// kitchen
+furn(0.25,15.7, 2.25,29.8, 3.0, M.cab);             // west run
+furn(5.5,19.0, 8.5,27.0, 3.1, M.stone);             // island
+furn(0.3,26.5, 2.6,29.6, 5.9, M.fix);               // refrigerator
+// dining / great room
+furn(5.0,33.0, 11.0,36.5, 2.5, M.soft);             // table
+// living
+furn(2.5,2.5, 9.5,5.5, 2.4, M.soft);                // sofa
+furn(12.5,2.0, 16.5,3.0, 1.6, M.cab);               // media
+// bedroom 2
+furn(24.0,23.3, 29.0,29.8, 2.1, M.soft);            // queen
+furn(25.5,15.8, 31.5,17.6, 2.4, M.cab);             // dresser
+// bath 2 — tub across the 5'-0" width
+furn(15.7,26.0, 20.3,28.4, 1.6, M.fix);
+furn(15.7,22.0, 17.9,23.7, 2.8, M.cab);
+// hall bath
+furn(17.4,16.0, 20.3,18.9, 0.4, M.stone);
+furn(15.7,19.4, 17.6,21.2, 2.8, M.cab);
+// beds 3 + 4
+furn(18.0,9.0, 21.2,11.8, 2.0, M.soft);
+furn(26.0,9.0, 29.2,11.8, 2.0, M.soft);
+// car
+const car = furn(-9.5,4.8, -3.5,13.4, 4.6, M.car);
+gFurn.remove(car); gShell.add(car);
+
+/* ============================================================
+   ROOM TAGS
+   ============================================================ */
+const tagWrap = document.getElementById('tags');
+const tags = rooms.map(r=>{
+  const el = document.createElement('div');
+  el.className = 'tag';
+  el.innerHTML = '<b>'+r.userData.n+'</b><i>'+r.userData.d+'</i>';
+  tagWrap.appendChild(el);
+  return {el, obj:r};
+});
+
+/* ============================================================
+   ORBIT CONTROLS
+   ============================================================ */
+const target = new THREE.Vector3(11, 0, -18);
+let radius = 74, theta = -0.62, phi = 0.90;
+let drag = null, lx = 0, ly = 0;
+
+function applyCam(){
+  phi = Math.max(0.08, Math.min(Math.PI/2 - 0.02, phi));
+  radius = Math.max(16, Math.min(220, radius));
+  camera.position.set(
+    target.x + radius*Math.sin(phi)*Math.sin(theta),
+    target.y + radius*Math.cos(phi),
+    target.z + radius*Math.sin(phi)*Math.cos(theta)
+  );
+  camera.lookAt(target);
+}
+const dom = renderer.domElement;
+dom.addEventListener('contextmenu', e=>e.preventDefault());
+dom.addEventListener('pointerdown', e=>{
+  drag = (e.button===2 || e.shiftKey) ? 'pan' : 'rot';
+  lx = e.clientX; ly = e.clientY; dom.setPointerCapture(e.pointerId);
+});
+dom.addEventListener('pointerup', e=>{ drag=null; });
+dom.addEventListener('pointermove', e=>{
+  if(!drag) return;
+  const dx = e.clientX-lx, dy = e.clientY-ly; lx=e.clientX; ly=e.clientY;
+  if(drag==='rot'){ theta -= dx*0.006; phi -= dy*0.006; }
+  else {
+    const s = radius*0.0016;
+    target.x -= (Math.cos(theta)*dx - Math.sin(theta)*dy*Math.cos(phi))*s;
+    target.z += (Math.sin(theta)*dx + Math.cos(theta)*dy*Math.cos(phi))*s;
+  }
+  applyCam();
+}, {passive:true});
+dom.addEventListener('wheel', e=>{ e.preventDefault(); radius *= (1 + Math.sign(e.deltaY)*0.09); applyCam(); }, {passive:false});
+
+// touch pinch
+let pd = 0;
+dom.addEventListener('touchmove', e=>{
+  if(e.touches.length===2){
+    const d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+                         e.touches[0].clientY-e.touches[1].clientY);
+    if(pd) { radius *= pd/d; applyCam(); }
+    pd = d;
+  }
+}, {passive:true});
+dom.addEventListener('touchend', ()=>{ pd=0; });
+
+/* ============================================================
+   PICKING
+   ============================================================ */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+const info = document.getElementById('info');
+let downAt = null;
+dom.addEventListener('pointerdown', e=>{ downAt = [e.clientX, e.clientY]; });
+dom.addEventListener('pointerup', e=>{
+  if(!downAt) return;
+  if(Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]) > 5) return;
+  const r = dom.getBoundingClientRect();
+  mouse.x = ((e.clientX-r.left)/r.width)*2-1;
+  mouse.y = -((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const live = rooms.filter(m=>{
+    let p = m; while(p){ if(!p.visible) return false; p = p.parent; } return true;
+  });
+  const hit = ray.intersectObjects(live, false);
+  if(hit.length && hit[0].object.userData.n){
+    const u = hit[0].object.userData;
+    document.getElementById('iName').textContent = u.n;
+    document.getElementById('iDim').textContent  = u.d;
+    document.getElementById('iNote').textContent = u.t;
+    info.style.display = 'block';
+  }
+});
+document.getElementById('infoClose').onclick = ()=> info.style.display='none';
+
+/* ============================================================
+   UI
+   ============================================================ */
+function tog(id, fn, initial){
+  const b = document.getElementById(id);
+  let on = !!initial;
+  b.onclick = ()=>{ on = !on; b.classList.toggle('on', on); fn(on); };
+  return b;
+}
+tog('bRoof', v=>{ gRoof.visible = v; }, false);
+tog('bFurn', v=>{ gFurn.visible = v; }, true);
+tog('bTags', v=>{ tagWrap.style.display = v ? 'block' : 'none'; }, true);
+tog('bNew',  v=>{
+  M.extNew.color.set(v ? 0xD7C48F : 0xC9BFA8);
+  M.intNew.color.set(v ? 0xE4D5AE : 0xE8E2D4);
+  M.floorNew.color.set(v ? 0xC8AE79 : 0xBFAE93);
+}, true);
+
+const bP1 = document.getElementById('bP1'), bP2 = document.getElementById('bP2');
+function setPhase(p){
+  const two = p===2;
+  bP1.classList.toggle('on', !two); bP2.classList.toggle('on', two);
+  gP2.visible = two;
+  carSlab.visible = !two;
+  cpWall.visible = true;
+  car.visible = !two;
+  document.getElementById('sSf').textContent  = two ? '1,607 sf' : '1,497 sf';
+  document.getElementById('sCfg').textContent = two ? '5 bd / 3 ba' : '4 bd / 3 ba';
+}
+bP1.onclick = ()=>setPhase(1);
+bP2.onclick = ()=>setPhase(2);
+
+document.getElementById('bTop').onclick   = ()=>{ target.set(11,0,-18); theta=0; phi=0.09; radius=68; applyCam(); };
+document.getElementById('bFront').onclick = ()=>{ target.set(11,5,-10); theta=0; phi=1.32; radius=52; applyCam(); };
+document.getElementById('bRear').onclick  = ()=>{ target.set(2,5,-40); theta=Math.PI; phi=1.30; radius=46; applyCam(); };
+document.getElementById('bIso').onclick   = ()=>{ target.set(9,2,-20); theta=-0.62; phi=0.92; radius=68; applyCam(); };
+
+/* ============================================================
+   LOOP
+   ============================================================ */
+const proj = new THREE.Vector3();
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+}
+window.addEventListener('resize', resize);
+
+function frame(){
+  requestAnimationFrame(frame);
+  // position room tags
+  if(tagWrap.style.display !== 'none'){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    tags.forEach(t=>{
+      let vis = true, p = t.obj; while(p){ if(!p.visible){vis=false;break;} p=p.parent; }
+      if(!vis){ t.el.style.display='none'; return; }
+      proj.set(t.obj.userData.cx, 1.2, -t.obj.userData.cy).project(camera);
+      if(proj.z > 1){ t.el.style.display='none'; return; }
+      t.el.style.display = 'block';
+      t.el.style.left = ((proj.x*0.5+0.5)*w)+'px';
+      t.el.style.top  = ((-proj.y*0.5+0.5)*h)+'px';
+    });
+  }
+  renderer.render(scene, camera);
+}
+resize(); applyCam(); frame();
+})();
+</script>
+</body>
+</html>
